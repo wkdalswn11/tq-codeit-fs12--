@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import TodoList from "./_components/TodoList";
 import { fetchTodos } from "@/api/todos";
+import { useQuery } from "@tanstack/react-query";
 
 // const initialTodos = [
 //   {
@@ -23,31 +23,46 @@ import { fetchTodos } from "@/api/todos";
 // ];
 
 export default function Home() {
-  const [todos, setTodos] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // const [todos, setTodos] = useState([]);
+  // const [isLoading, setIsLoading] = useState(true);
+  // const [error, setError] = useState(null);
 
-  const loadTodos = async () => {
-    // TODO: 할 일 목록을 가져오는 로직 추가
-    // - initialTodos 제거하고 초기값 빈 배열 [] 적용
-    // - useEffect 콜백 함수 내에서 사용
-    // - fetchTodos 함수 호출
-    try {
-      setIsLoading(true);
-      setError(null);
+  // const loadTodos = async () => {
+  //   TODO: 할 일 목록을 가져오는 로직 추가
+  //   - initialTodos 제거하고 초기값 빈 배열 [] 적용
+  //   - useEffect 콜백 함수 내에서 사용
+  //   - fetchTodos 함수 호출
+  //   try {
+  //     setIsLoading(true);
+  //     setError(null);
 
+  //     const data = await fetchTodos();
+  //     setTodos(data);
+  //   } catch (error) {
+  //     console.error(error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   loadTodos();
+  // }, []);
+
+  const {
+    isLoading,
+    isError,
+    data: todos,
+  } = useQuery({
+    queryKey: ["todos"],
+    queryFn: async () => {
       const data = await fetchTodos();
-      setTodos(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      return data;
+    },
+  });
 
-  useEffect(() => {
-    loadTodos();
-  }, []);
+  if (isLoading) return <p>로딩 중...</p>;
+  if (isError) return <p>에러가 발생했습니다.</p>;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -55,9 +70,7 @@ export default function Home() {
       <div className="max-w-md mx-auto mt-8">
         {/* <TodoForm loadTodos={loadTodos} /> */}
         <h2 className="text-2xl font-bold mb-4">할 일 목록</h2>
-        {isLoading && <p>로딩 중...</p>}
-        {error && <p className="text-red-500">{error}</p>}
-        {!isLoading && !error && <TodoList todos={todos} />}
+        <TodoList todos={todos} />
       </div>
     </div>
   );
